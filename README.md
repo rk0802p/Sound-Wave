@@ -57,7 +57,7 @@ The project showcases end‑to‑end development skills: front‑end Vue 3 arc
 | **Authentication** | • JWT-based sign-up, login, and protected routes with ownership enforcement |
 | **UI / UX** | • Jellykit-inspired neo-brutalist aesthetic with high-contrast borders and sharp drop shadows<br>• Collapsible neo-brutalist sidebar navigation<br>• Floating Player Dock with interactive Practice popover |
 | **Security & Observability** | • Strict CDN whitelist (`*.jamendo.com`, `*.dzcdn.net`, `audio-ssl.itunes.apple.com`)<br>• Fail-closed handling for unavailable or unauthorized domains<br>• Request correlation ID (`x-request-id`), structured logging, and sensitive field redaction |
-| **Testing** | • **208 backend Jest tests** covering providers, auth, playlist logic, security, and observability (all passing)<br>• **33 frontend Vitest unit tests** covering playlist store, player store, loop markers, speed, and persistence (all passing)<br>• **32 Playwright E2E browser assertions** verifying end-to-end user journeys and capturing screenshot evidence |
+| **Testing** | • **209 backend Jest tests** covering providers, auth, playlist logic, security, and observability (all passing)<br>• **53 frontend Vitest unit tests** covering playlist store, player store, loop markers, speed, and persistence (all passing)<br>• **32 Playwright E2E browser assertions** verifying end-to-end user journeys and capturing screenshot evidence |
 | **Build / Deploy** | • Vite-powered front-end build (`npm run build`) with 0 errors<br>• Production deployment via Vercel |
 
 ---
@@ -103,7 +103,7 @@ The project showcases end‑to‑end development skills: front‑end Vue 3 arc
 | **Database** | **MongoDB** (via Mongoose) | Stores users, playlists, track metadata |
 | **Authentication** | **JWT** (signed with `process.env.JWT_SECRET`) | Stateless session handling |
 | **Music Provider** | **Jamendo API** (public, no server‑side key required for streaming) | Supplies track listings and streaming URLs |
-| **Testing** | **Jest** (backend) | Unit & integration tests (208 passing) |
+| **Testing** | **Jest** (backend) | Unit & integration tests (209 passing) |
 | **Deployment** | **Vercel** (frontend + backend) | Serverless functions, automatic CI on push |
 | **Node Version** | ≥ 18 (as specified in `.nvmrc`) | Required for ES‑module support |
 | **Package Managers** | **npm** (lockfile `package-lock.json`) | Dependency resolution |
@@ -253,7 +253,7 @@ All interactions are reflected instantly thanks to Pinia’s reactivity and the 
 # Backend unit / integration tests
 npm test --prefix server
 ```
-- **208 backend Jest tests** and **33 frontend Vitest tests** (plus **32 Playwright E2E assertions**) – all passing (exit code 0).
+- **209 backend Jest tests** and **53 frontend Vitest tests** (plus **32 Playwright E2E assertions**) – all passing (exit code 0).
 - For a quick sanity check of the front‑end playback logic, see the script `scratch/independent_verify_all_claims.js` (runs a headless Playwright session and verifies time progression for every track).
 
 ---

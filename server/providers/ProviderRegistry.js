@@ -520,24 +520,46 @@ class ProviderRegistry {
             };
           }
 
-          if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+          if (parsedUrl.protocol !== 'https:') {
             return {
               streamUrl: null,
               metadata: result.metadata || null,
-              error: 'Provider returned an invalid stream URL protocol',
+              error: 'Provider returned an invalid stream URL protocol (HTTPS required)',
               code: 'INVALID_STREAM_URL',
             };
           }
 
-          // Host domain validation: Jamendo tracks must resolve to *.jamendo.com
-          if (key === 'jamendo') {
+          if (parsedUrl.username || parsedUrl.password) {
+            return {
+              streamUrl: null,
+              metadata: result.metadata || null,
+              error: 'Provider returned a stream URL with embedded credentials',
+              code: 'INVALID_STREAM_URL',
+            };
+          }
+
+          if (parsedUrl.port && parsedUrl.port !== '443') {
+            return {
+              streamUrl: null,
+              metadata: result.metadata || null,
+              error: 'Provider returned a stream URL with an unauthorized port',
+              code: 'INVALID_STREAM_URL',
+            };
+          }
+
+          // Host domain validation against authoritative providerPolicy.allowedStreamDomains
+          const policy = getProviderPolicy(key);
+          if (Array.isArray(policy.allowedStreamDomains) && policy.allowedStreamDomains.length > 0) {
             const host = parsedUrl.hostname.toLowerCase();
-            const isJamendoDomain = host === 'jamendo.com' || host.endsWith('.jamendo.com');
-            if (!isJamendoDomain) {
+            const isAllowedDomain = policy.allowedStreamDomains.some((domain) => {
+              const d = domain.toLowerCase();
+              return d.startsWith('.') ? host.endsWith(d) : host === d;
+            });
+            if (!isAllowedDomain) {
               return {
                 streamUrl: null,
                 metadata: result.metadata || null,
-                error: `Resolved stream host '${host}' is not an authorized Jamendo domain`,
+                error: `Resolved stream host '${host}' is not an authorized ${policy.displayName || key} domain`,
                 code: 'UNAUTHORIZED_STREAM_DOMAIN',
               };
             }

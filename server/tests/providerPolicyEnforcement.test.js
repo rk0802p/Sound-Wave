@@ -338,6 +338,36 @@ describe('SOUNDWAVE Authoritative Provider Policy & Playback Security Tests', ()
       }
     });
 
+    it('should reject Jamendo stream resolution if URL uses non-HTTPS, credentials, or non-443 port', async () => {
+      const jamendo = registry.get('jamendo');
+      const orig = jamendo.isConfigured;
+      jamendo.isConfigured = () => true;
+
+      const badUrls = [
+        'http://prod-1.storage.jamendo.com/track.mp3',
+        'https://user:pass@prod-1.storage.jamendo.com/track.mp3',
+        'https://prod-1.storage.jamendo.com:8443/track.mp3',
+      ];
+
+      try {
+        for (let i = 0; i < badUrls.length; i++) {
+          const resolveSpy = jest.spyOn(jamendo, 'resolveTrack').mockResolvedValue({
+            streamUrl: badUrls[i],
+            metadata: {},
+          });
+          try {
+            const res = await request(app).get(`/api/search/resolve?provider=jamendo&trackId=bad_url_${i}`);
+            expect(res.status).toBe(400);
+            expect(res.body.code).toBe('INVALID_STREAM_URL');
+          } finally {
+            resolveSpy.mockRestore();
+          }
+        }
+      } finally {
+        jamendo.isConfigured = orig;
+      }
+    });
+
     it('should reject client attempts to forge isPlayable or streamUrl via query parameters', async () => {
       const res = await request(app).get('/api/search/resolve?provider=saavn&trackId=123&isPlayable=true&streamUrl=https://fake.com/audio.mp3');
       expect(res.status).toBe(403);
